@@ -13,11 +13,13 @@ it, and lets you (or Claude) control the music.
 The ear cups take the colour of the source: green for Spotify, red for YouTube
 Music, orange for SoundCloud, ivory for anything else.
 
-It is a Claude Code plugin with three parts:
+It is a Claude Code plugin with four parts:
 
 - a **status line** command that draws the beast and the readout,
 - an **MCP server** so Claude can see and change what is playing,
 - a **slash command**, `/clawd-fm:fm`, for doing the same by hand.
+- a **mod** that draws the same thing in a band above the prompt, for the
+  desktop app, which shows no status line.
 
 Python standard library only. It runs on the Python that ships with macOS
 (3.9), with nothing to install. macOS only.
@@ -66,6 +68,30 @@ Python standard library only. It runs on the Python that ships with macOS
 
    Without it, Clawd FM only sees the Spotify desktop app.
 
+### In the desktop app: the band above the prompt
+
+The desktop app's Code tab does not draw a status line. There, and in the
+terminal too, the plugin's mod (`hooks/band.tsx`) draws the beast in the band
+directly above the prompt, with the same readout and the same show/hide
+settings, plus buttons: Pause/Play, Next, and one each for Track, Time and
+Volume. The desktop app gets the beast as a small picture; a terminal gets the
+same block characters as the status line.
+
+The band comes with the plugin, so `claude --plugin-dir` shows it in a
+terminal. For sessions the desktop app starts, name the folder in the `env`
+block of `~/.claude/settings.json`:
+
+```json
+{
+  "env": { "CLAUDE_CODE_PLUGIN_DIRS": "/path/to/clawd-fm" }
+}
+```
+
+That loads the whole plugin (band, MCP server, slash command, ducking) in
+every new session. If you use both the status line and the band in a terminal
+you will see the beast twice: `clawd-fm band off` hides the band, `band on`
+brings it back. `[-]` beside the band collapses it for a while.
+
 To see every layout without touching any player:
 
 ```bash
@@ -93,6 +119,7 @@ Inside Claude Code these are `/clawd-fm:fm <command>`; in a shell,
 | `source auto\|spotify\|system` | Which player commands address |
 | `duck on\|off` | Lower the volume while Claude waits for you (on by default) |
 | `wrap <command>\|off` | Use another status line command's first line as the info row |
+| `band on\|off` | Show or hide the band above the prompt |
 | `demo` | Draw every layout from pretend data |
 
 ## What Claude can do
@@ -140,6 +167,10 @@ of the one-row head.
 - **The one-row head has no headband**: one row is two pixels tall, too few for
   a band above the eyes. Its cups are the characters `◖ ◗`, which some fonts
   draw with a small gap.
+- **The band is new ground.** Mods are an early-access part of Claude Code and
+  their API moves between releases. On a light theme the ivory headband is
+  faint, because the picture cannot follow the app's theme. With nothing
+  playing the band still shows the beast, without headphones.
 - **The beast is drawn with quarter-block characters.** Terminals that draw
   those themselves (iTerm2, Ghostty, kitty, WezTerm, VS Code) show it cleanly;
   in others the font decides, and a line height above 1.0 puts thin stripes
@@ -150,6 +181,14 @@ of the one-row head.
 ```bash
 /usr/bin/python3 -m unittest discover -s tests
 ```
+
+```bash
+claude plugin test .
+```
+
+The second runs the mod's own tests (`hooks/band.test.tsx`) on the terminal,
+desktop, editor and mobile surfaces. It checks what the mod asks each surface
+to draw, not the pixels a surface ends up painting.
 
 The tests use a pretend player and a throwaway settings folder. They never
 start Spotify, open a browser or change the volume.

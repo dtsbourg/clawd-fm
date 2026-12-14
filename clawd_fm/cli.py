@@ -25,6 +25,8 @@ USAGE = """clawd-fm %s: headphones for the Claude Code beast
   clawd-fm demo [--live N]     draw every layout with a pretend player
 
   clawd-fm statusline          for Claude Code's statusLine setting
+  clawd-fm band on|off         show or hide the band above the prompt (desktop app, terminal)
+  clawd-fm band                the same picture as JSON, for that band
   clawd-fm mcp                 MCP server on stdio
 """ % __version__
 
@@ -124,6 +126,34 @@ def statusline() -> int:
     return 0
 
 
+def band(args) -> int:
+    """One JSON object for the band above the prompt. Like statusline: always prints."""
+    import json
+    if args and args[0].lower() in ("on", "off"):
+        cfg = state.load_config()
+        cfg["band"] = args[0].lower() == "on"
+        state.save_config(cfg)
+        sys.stdout.write("Band above the prompt: %s\n" % ("on" if cfg["band"] else "off"))
+        return 0
+    try:
+        from . import band as band_module
+        columns = 100
+        if "--columns" in args:
+            try:
+                columns = int(args[args.index("--columns") + 1])
+            except (ValueError, IndexError):
+                pass
+        cfg = state.load_config()
+        out = band_module.data(cfg, actions.current(cfg), columns=max(40, min(columns, 240)),
+                               sec=int(time.time()), ducked=actions.is_ducked())
+    except Exception as e:
+        out = {"active": False, "playing": False, "ducked": False, "rows": [], "pixels": [], "palette": {},
+               "alt": "clawd-fm: %s" % type(e).__name__, "show": {"track": True, "time": True, "volume": True},
+               "size": 1}
+    sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
+    return 0
+
+
 def demo(args) -> int:
     """Every layout, drawn from pretend data. Nothing is played and no app is touched."""
     from . import render
@@ -205,6 +235,8 @@ def main(argv=None) -> int:
     if cmd == "mcp":
         from . import mcp
         return mcp.serve()
+    if cmd == "band":
+        return band(argv[1:])
     if cmd == "demo":
         return demo(argv[1:])
     quiet = cmd in ("duck", "unduck") and len(argv) == 1  # hooks: never print, never fail

@@ -21,6 +21,7 @@ DEFAULTS = {
     "wrap": "",         # shell command whose first output line is kept as a row
     "eye": "▪",    # eye glyph of the one-row head
     "color": "auto",    # auto | truecolor | 256 | none
+    "band": True,       # draw the band above the prompt (the mod), where one is loaded
 }
 
 PARTS = ("track", "time", "volume")
