@@ -237,10 +237,13 @@ export const register: Register = on => {
     return (
       <Box flexDirection="row" alignItems="center" columnGap={2}>
         {beast}
-        <Box flexDirection="column" flexShrink={1}>
+        {/* Spacing steps, not cells: a cell is a whole line tall on the desktop.
+            The bars of the readout reach the bottom of their line, so the
+            buttons need air above them. */}
+        <Box flexDirection="column" flexShrink={1} rowGap="xs">
           {words}
           {now.active && (
-            <Box flexDirection="row" columnGap={1}>
+            <Box flexDirection="row" columnGap={1} marginTop="xs">
               {transport}
               <Button
                 key="track"
