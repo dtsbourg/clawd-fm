@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 
 import { beastSvg } from './band'
-import { idle, pausedSmall, playing } from './band.fixture'
+import { idle, minimised, pausedSmall, playing } from './band.fixture'
 import type { On } from 'claude-code'
 
 import type { Band } from '../types'
@@ -28,7 +28,8 @@ const player = (on: On, picture: () => Band) => {
   const ran: string[][] = []
   on('process.run', (_, e) => {
     const args = e.argv.slice(1)
-    if (args[0] !== 'band') {
+    // `band --columns N` is the mod asking for the picture, not a button
+    if (args[0] !== 'band' || (args[1] ?? '--columns') !== '--columns') {
       ran.push([...args])
     }
 
@@ -114,7 +115,35 @@ test('one row and paused: a play button, no room for the toggles on a terminal',
   await desktop.unmount()
 })
 
-test('nothing playing: the beast stays, without buttons', async ($, on) => {
+test('minimise and expand: one slim row with the track and the way back', async ($, on) => {
+  const clock = mock.clock(on)
+  let picture = playing
+  const ran = player(on, () => picture)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    ran.length = 0
+    picture = playing
+    await clock.advance(1000)
+    const ui = await $.ui.mount({ ...BAND, surface })
+
+    await ui.press({ key: 'minimize' })
+    expect(ran).toEqual([['band', 'min']])
+
+    // the command now answers with the slim row
+    picture = minimised
+    await clock.advance(1000)
+    expect(await ui.find({ type: 'Text', text: /Slow Build/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /4:12/ })).toBeUndefined()
+    expect(await ui.find({ key: 'toggle' })).toBeUndefined()
+    expect(await ui.find({ key: 'minimize' })).toBeUndefined()
+    await ui.press({ key: 'expand' })
+    expect(ran.at(-1)).toEqual(['band', 'max'])
+    await ui.unmount()
+  }
+})
+
+test('nothing playing: the beast stays, with only the way to minimise it', async ($, on) => {
   mock.clock(on)
   player(on, () => idle)
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
@@ -122,7 +151,8 @@ test('nothing playing: the beast stays, without buttons', async ($, on) => {
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...BAND, surface })
     expect(await ui.find({ type: 'Text', text: /nothing playing/ })).toBeDefined()
-    expect(await ui.find({ type: 'Button' })).toBeUndefined()
+    expect(await ui.find({ key: 'toggle' })).toBeUndefined()
+    expect((await ui.find({ type: 'Button' }))?.key).toBe('minimize')
     await ui.unmount()
   }
 })

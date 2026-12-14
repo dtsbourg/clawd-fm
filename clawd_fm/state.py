@@ -22,6 +22,7 @@ DEFAULTS = {
     "eye": "▪",    # eye glyph of the one-row head
     "color": "auto",    # auto | truecolor | 256 | none
     "band": True,       # draw the band above the prompt (the mod), where one is loaded
+    "mini": False,      # that band minimised: small head, the track, one button
 }
 
 PARTS = ("track", "time", "volume")

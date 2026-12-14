@@ -46,9 +46,11 @@ TOOLS = [
           {"name": {"type": "string", "enum": ["auto", "spotify", "system"]}}, required=("name",)),
     _tool("set_display",
           "Show or hide parts of the status line readout. Omitted parts stay as they are. "
-          "rows sets its height (3 whole beast, 2 head and arms, 1 small head).",
+          "rows sets its height (3 whole beast, 2 head and arms, 1 small head). "
+          "band is for the band above the prompt: off hides it, min makes it one slim row.",
           {"track": {"type": "boolean"}, "time": {"type": "boolean"}, "volume": {"type": "boolean"},
-           "rows": {"type": "integer", "enum": [1, 2, 3]}}),
+           "rows": {"type": "integer", "enum": [1, 2, 3]},
+           "band": {"type": "string", "enum": ["on", "off", "min", "max"]}}),
 ]
 
 
@@ -78,6 +80,8 @@ def call_tool(name: str, args: dict) -> str:
         lines = []
         if args.get("rows") is not None:
             lines.append(actions.set_rows(cfg, args["rows"]))
+        if args.get("band") is not None:
+            lines.append(actions.set_band(cfg, args["band"]))
         lines.append(actions.set_display(cfg, track=args.get("track"), time=args.get("time"),
                                          volume=args.get("volume")))
         return " · ".join(lines)

@@ -97,6 +97,19 @@ class Picture(unittest.TestCase):
         self.assertEqual(error["alt"], "Spotify said no.")
         self.assertIn("Spotify said no.", words(error["rows"][-1]))
 
+    def test_minimised_is_the_small_head_and_the_track(self):
+        mini = band.data(cfg(mini=True), fake.snapshot(0))
+        self.assertTrue(mini["mini"])
+        self.assertEqual((len(mini["rows"]), mini["size"]), (1, 1))
+        self.assertIn("Slow Build", words(mini["rows"][0]))
+        self.assertNotIn("4:12", words(mini["rows"][0]))
+        self.assertNotIn("vol", words(mini["rows"][0]))
+        self.assertEqual(mini["show"], {"track": True, "time": True, "volume": True})  # what expanding brings back
+        full = band.data(cfg(rows=1), fake.snapshot(0))
+        self.assertEqual(mini["pixels"], full["pixels"])   # the same head as the one-row band: nothing new drawn
+        self.assertEqual(mini["pixels"][0], "..iiiiiiiiiiii..")
+        self.assertFalse(band.data(cfg(), fake.snapshot(0))["mini"])
+
     def test_switched_off_is_an_empty_picture(self):
         self.assertEqual(band.data(cfg(band=False), fake.snapshot(0))["rows"], [])
 
@@ -129,6 +142,15 @@ class Command(unittest.TestCase):
         self.run_cli("band", "on")
         self.assertEqual(len(json.loads(self.run_cli("band").stdout)["rows"]), 3)
 
+    def test_band_min_and_max_are_kept(self):
+        self.assertEqual(self.run_cli("band", "min").stdout.strip(), "Band above the prompt: minimised")
+        data = json.loads(self.run_cli("band").stdout)
+        self.assertEqual((data["mini"], len(data["rows"])), (True, 1))
+        self.assertEqual(self.run_cli("band", "max").stdout.strip(), "Band above the prompt: on")
+        data = json.loads(self.run_cli("band").stdout)
+        self.assertEqual((data["mini"], len(data["rows"])), (False, 3))
+        self.assertIn("on, off, min or max", self.run_cli("band", "sideways").stdout)
+
     def test_bad_arguments_still_print_json(self):
         self.assertIn("rows", json.loads(self.run_cli("band", "--columns", "wide").stdout))
 
@@ -144,6 +166,7 @@ class Fixture(unittest.TestCase):
         self.assertEqual(json.loads(found["pausedSmall"]),
                          band.data(cfg(rows=1, time=False), fake.snapshot(1, "paused"), columns=100))
         self.assertEqual(json.loads(found["idle"]), band.data(cfg(), IDLE, columns=100))
+        self.assertEqual(json.loads(found["minimised"]), band.data(cfg(mini=True), fake.snapshot(0), columns=100))
 
 
 if __name__ == "__main__":

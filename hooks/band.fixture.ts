@@ -121,7 +121,8 @@ export const playing: Band = {
     "time": true,
     "volume": true
   },
-  "size": 3
+  "size": 3,
+  "mini": false
 }
 
 export const pausedSmall: Band = {
@@ -191,7 +192,8 @@ export const pausedSmall: Band = {
     "time": false,
     "volume": true
   },
-  "size": 1
+  "size": 1,
+  "mini": false
 }
 
 export const idle: Band = {
@@ -264,5 +266,69 @@ export const idle: Band = {
     "time": true,
     "volume": true
   },
-  "size": 3
+  "size": 3,
+  "mini": false
+}
+
+export const minimised: Band = {
+  "active": true,
+  "playing": true,
+  "ducked": false,
+  "rows": [
+    {
+      "art": [
+        {
+          "fg": "#1ED760",
+          "t": "◖"
+        },
+        {
+          "bg": "#D97757",
+          "fg": "#141413",
+          "t": "▪ ▪"
+        },
+        {
+          "fg": "#1ED760",
+          "t": "◗"
+        }
+      ],
+      "text": [
+        {
+          "fg": "#1ED760",
+          "t": "♪ "
+        },
+        {
+          "bold": true,
+          "t": "Slow Build"
+        },
+        {
+          "dim": true,
+          "t": " · Harbor Lights"
+        },
+        {
+          "fg": "#1ED760",
+          "t": "  ▂▅▇▃▅"
+        }
+      ]
+    }
+  ],
+  "pixels": [
+    "..iiiiiiiiiiii..",
+    "aaBBBBBBBBBBBBaa",
+    "aaBBeBBBBBBeBBaa",
+    "BBBBBBBBBBBBBBBB"
+  ],
+  "palette": {
+    "B": "#D97757",
+    "i": "#F0EEE6",
+    "a": "#1ED760",
+    "e": "#141413"
+  },
+  "alt": "Slow Build · Harbor Lights · 1:42 of 4:12 · Spotify · volume 80",
+  "show": {
+    "track": true,
+    "time": true,
+    "volume": true
+  },
+  "size": 1,
+  "mini": true
 }

@@ -129,17 +129,28 @@ export const register: Register = on => {
 
     if (e.surface === 'terminal') {
       const { Box, Text, Button } = $.ui.resolve(e)
-      // Two-row and one-row bands have no spare row: keep room for two buttons.
-      columns = Math.max(40, e.props.bodyColumns - (isTall ? 0 : 22))
-      const buttons = now.active && (
+      // Two-row and one-row bands have no spare row: keep room for the buttons.
+      columns = Math.max(
+        40,
+        e.props.bodyColumns - (now.mini ? 14 : isTall ? 0 : 30),
+      )
+      const buttons = now.mini ? (
+        <Box flexDirection="row" marginLeft={2}>
+          <Button key="expand" label="expand" onPress={() => run($, 'band', 'max')} />
+        </Box>
+      ) : (
         <Box flexDirection="row" marginLeft={2} columnGap={1}>
-          <Button
-            key="toggle"
-            label={now.playing ? 'pause' : 'play'}
-            onPress={() => run($, 'toggle')}
-          />
-          <Button key="next" label="next" onPress={() => run($, 'next')} />
-          {isTall && (
+          {now.active && (
+            <Button
+              key="toggle"
+              label={now.playing ? 'pause' : 'play'}
+              onPress={() => run($, 'toggle')}
+            />
+          )}
+          {now.active && (
+            <Button key="next" label="next" onPress={() => run($, 'next')} />
+          )}
+          {now.active && isTall && (
             <Button
               key="track"
               label="track"
@@ -147,7 +158,7 @@ export const register: Register = on => {
               onPress={() => flip($, 'track')}
             />
           )}
-          {isTall && (
+          {now.active && isTall && (
             <Button
               key="time"
               label="time"
@@ -155,7 +166,7 @@ export const register: Register = on => {
               onPress={() => flip($, 'time')}
             />
           )}
-          {isTall && (
+          {now.active && isTall && (
             <Button
               key="volume"
               label="vol"
@@ -163,6 +174,7 @@ export const register: Register = on => {
               onPress={() => flip($, 'volume')}
             />
           )}
+          <Button key="minimize" label="min" onPress={() => run($, 'band', 'min')} />
         </Box>
       )
 
@@ -221,15 +233,40 @@ export const register: Register = on => {
       <Button key="next" label="Next" onPress={() => run($, 'next')} />,
     ]
 
+    if (now.mini) {
+      // Minimised: the small head, the track, and the way back. Nothing else.
+      return (
+        <Box flexDirection="row" alignItems="center" columnGap={2}>
+          {beast}
+          <Box flexDirection="column" flexGrow={1} flexShrink={1}>
+            {words}
+          </Box>
+          <Button key="expand" label="Expand" onPress={() => run($, 'band', 'max')} />
+        </Box>
+      )
+    }
+
+    // The way to the slim row sits at the right end, apart from the player's
+    // own buttons.
+    const minimize = (
+      <Button
+        key="minimize"
+        label="Minimize"
+        dimColor
+        onPress={() => run($, 'band', 'min')}
+      />
+    )
+
     if (now.size === 1) {
       // One row: everything on one line, and only the two transport buttons.
       return (
         <Box flexDirection="row" alignItems="center" columnGap={2}>
           {beast}
-          <Box flexDirection="column" flexShrink={1}>
+          <Box flexDirection="column" flexGrow={1} flexShrink={1}>
             {words}
           </Box>
           {transport}
+          {minimize}
         </Box>
       )
     }
@@ -240,7 +277,7 @@ export const register: Register = on => {
         {/* Spacing steps, not cells: a cell is a whole line tall on the desktop.
             The bars of the readout reach the bottom of their line, so the
             buttons need air above them. */}
-        <Box flexDirection="column" flexShrink={1} rowGap="xs">
+        <Box flexDirection="column" flexGrow={1} flexShrink={1} rowGap="xs">
           {words}
           {now.active && (
             <Box flexDirection="row" columnGap={1} marginTop="xs">
@@ -266,6 +303,7 @@ export const register: Register = on => {
             </Box>
           )}
         </Box>
+        <Box alignSelf="flex-start">{minimize}</Box>
       </Box>
     )
   })

@@ -90,7 +90,13 @@ block of `~/.claude/settings.json`:
 That loads the whole plugin (band, MCP server, slash command, ducking) in
 every new session. If you use both the status line and the band in a terminal
 you will see the beast twice: `clawd-fm band off` hides the band, `band on`
-brings it back. `[-]` beside the band collapses it for a while.
+brings it back.
+
+The band has a **Minimize** button at its right end. Minimised, it is one slim
+row: the small head, the track, and **Expand**. The choice is kept with the
+other settings, and `clawd-fm band min` / `band max` do the same from a
+prompt. A terminal also has the engine's own `[-]` beside the band, which
+collapses it until you open it again.
 
 To see every layout without touching any player:
 
@@ -120,6 +126,7 @@ Inside Claude Code these are `/clawd-fm:fm <command>`; in a shell,
 | `duck on\|off` | Lower the volume while Claude waits for you (on by default) |
 | `wrap <command>\|off` | Use another status line command's first line as the info row |
 | `band on\|off` | Show or hide the band above the prompt |
+| `band min\|max` | Minimise the band to one slim row, or bring it all back |
 | `demo` | Draw every layout from pretend data |
 
 ## What Claude can do

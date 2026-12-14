@@ -17,6 +17,8 @@ export type Band = {
   alt: string
   show: { track: boolean; time: boolean; volume: boolean }
   size: number
+  /** Minimised: `rows` is then the one slim row, whatever the full band is set to. */
+  mini: boolean
 }
 
 declare module 'claude-code' {

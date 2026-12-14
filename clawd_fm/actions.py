@@ -250,6 +250,23 @@ def set_rows(cfg: dict, rows) -> str:
     return "Status line: %d row%s" % (rows, "" if rows == 1 else "s")
 
 
+def set_band(cfg: dict, mode) -> str:
+    """on/off: draw the band above the prompt or not. min/max: one slim row, or all of it."""
+    mode = str(mode or "").lower()
+    if mode in ("on", "off"):
+        cfg["band"] = mode == "on"
+    elif mode in ("min", "mini", "minimize", "minimise"):
+        cfg["mini"] = True
+    elif mode in ("max", "expand", "full"):
+        cfg["mini"] = False
+    else:
+        raise PlayerError("Band can be on, off, min or max.")
+    state.save_config(cfg)
+    if not cfg["band"]:
+        return "Band above the prompt: off"
+    return "Band above the prompt: %s" % ("minimised" if cfg["mini"] else "on")
+
+
 def set_shared(cfg: dict, on: bool) -> str:
     cfg["shared"] = bool(on)
     if on:

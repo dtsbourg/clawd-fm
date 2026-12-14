@@ -79,10 +79,13 @@ def split(line_runs, columns: int):
 
 def data(cfg: dict, now: dict, columns: int = 100, sec: int = 0, ducked: bool = False) -> dict:
     cfg = dict(cfg, shared=False)  # a band is its own row: there is nothing to share it with
+    mini = bool(cfg.get("mini", False))
+    show = {"track": bool(cfg["track"]), "time": bool(cfg["time"]), "volume": bool(cfg["volume"])}
     if not cfg.get("band", True):  # switched off: the mod draws nothing for an empty picture
         return {"active": False, "playing": False, "ducked": False, "rows": [], "pixels": [], "palette": {},
-                "alt": "", "show": {"track": bool(cfg["track"]), "time": bool(cfg["time"]),
-                                    "volume": bool(cfg["volume"])}, "size": cfg.get("rows", 3)}
+                "alt": "", "show": show, "size": cfg.get("rows", 3), "mini": mini}
+    if mini:  # minimised: the small head and the track, whatever the full band is set to
+        cfg = dict(cfg, rows=1, time=False, volume=False)
     rows = cfg.get("rows", 3)
     active = now.get("state") in ("playing", "paused")
     playing = now.get("state") == "playing"
@@ -116,6 +119,7 @@ def data(cfg: dict, now: dict, columns: int = 100, sec: int = 0, ducked: bool = 
         "pixels": pixels,
         "palette": {"B": _hex(CLAY), "i": _hex(IVORY), "a": _hex(source["cup"]), "e": _hex(DARK)},
         "alt": actions.describe(now) if active else (now.get("message") or "Nothing is playing."),
-        "show": {"track": bool(cfg["track"]), "time": bool(cfg["time"]), "volume": bool(cfg["volume"])},
+        "show": show,
         "size": rows,
+        "mini": mini,
     }

@@ -26,6 +26,7 @@ USAGE = """clawd-fm %s: headphones for the Claude Code beast
 
   clawd-fm statusline          for Claude Code's statusLine setting
   clawd-fm band on|off         show or hide the band above the prompt (desktop app, terminal)
+  clawd-fm band min|max        minimise that band to one slim row, or bring it all back
   clawd-fm band                the same picture as JSON, for that band
   clawd-fm mcp                 MCP server on stdio
 """ % __version__
@@ -129,11 +130,11 @@ def statusline() -> int:
 def band(args) -> int:
     """One JSON object for the band above the prompt. Like statusline: always prints."""
     import json
-    if args and args[0].lower() in ("on", "off"):
-        cfg = state.load_config()
-        cfg["band"] = args[0].lower() == "on"
-        state.save_config(cfg)
-        sys.stdout.write("Band above the prompt: %s\n" % ("on" if cfg["band"] else "off"))
+    if args and not args[0].startswith("-"):
+        try:
+            sys.stdout.write(actions.set_band(state.load_config(), args[0]) + "\n")
+        except actions.PlayerError as e:
+            sys.stdout.write("%s\n" % e)
         return 0
     try:
         from . import band as band_module
@@ -149,7 +150,7 @@ def band(args) -> int:
     except Exception as e:
         out = {"active": False, "playing": False, "ducked": False, "rows": [], "pixels": [], "palette": {},
                "alt": "clawd-fm: %s" % type(e).__name__, "show": {"track": True, "time": True, "volume": True},
-               "size": 1}
+               "size": 1, "mini": False}
     sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
     return 0
 

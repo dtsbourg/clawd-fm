@@ -1,6 +1,6 @@
 ---
-description: Control the music the beast is listening to (play, pause, next, vol, show/hide track|time|volume, rows)
-argument-hint: "[pause | next | vol -10 | hide time | rows 2 | play <link> | help]"
+description: Control the music the beast is listening to (play, pause, next, vol, show/hide track|time|volume, rows, band min|max)
+argument-hint: "[pause | next | vol -10 | hide time | rows 2 | band min | play <link> | help]"
 allowed-tools: Bash(clawd-fm *), Bash(clawd-fm)
 disable-model-invocation: true
 ---
