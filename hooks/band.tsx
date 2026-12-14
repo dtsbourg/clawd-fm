@@ -21,6 +21,12 @@ const band = atom({ plugin: 'clawd-fm', key: 'band' } as const, null, {
 const PIXEL = { width: 4.5, height: 10 }
 const SMALL_PIXEL = { width: 3, height: 6.5 } // when the band is one row tall
 
+// Transport symbols, each with the selector that asks for the text form, so
+// none comes out as a colour emoji.
+const PAUSE = '\u23F8\uFE0E'
+const PLAY = '\u25B6\uFE0E'
+const NEXT = '\u23ED\uFE0E'
+
 const style = (run: Run) => ({
   ...(run.fg ? { color: run.fg } : {}),
   ...(run.bg ? { backgroundColor: run.bg } : {}),
@@ -224,14 +230,28 @@ export const register: Register = on => {
         ))}
       </Text>
     ))
+    // One symbol each; the label still names the control. Play/pause is the
+    // main action, drawn as the app marks one.
     const transport = now.active && [
       <Button
         key="toggle"
         label={now.playing ? 'Pause' : 'Play'}
+        variant="primary"
         onPress={() => run($, 'toggle')}
-      />,
-      <Button key="next" label="Next" onPress={() => run($, 'next')} />,
+      >
+        {now.playing ? PAUSE : PLAY}
+      </Button>,
+      <Button key="next" label="Next" onPress={() => run($, 'next')}>
+        {NEXT}
+      </Button>,
     ]
+    // The desktop app has a pointer: the settings stay out of sight until it
+    // is over the band. They sit on rows that are there anyway, so showing
+    // them changes no height. Elsewhere there may be no pointer: always shown.
+    const quiet =
+      e.surface === 'desktop'
+        ? ({ display: 'none', hover: { display: 'flex' } } as const)
+        : {}
 
     if (now.mini) {
       // Minimised: the small head, the track, and the way back. Nothing else.
@@ -260,19 +280,19 @@ export const register: Register = on => {
     if (now.size === 1) {
       // One row: everything on one line, and only the two transport buttons.
       return (
-        <Box flexDirection="row" alignItems="center" columnGap={2}>
+        <Box key="band" flexDirection="row" alignItems="center" columnGap={2}>
           {beast}
           <Box flexDirection="column" flexGrow={1} flexShrink={1}>
             {words}
           </Box>
           {transport}
-          {minimize}
+          <Box {...quiet}>{minimize}</Box>
         </Box>
       )
     }
 
     return (
-      <Box flexDirection="row" alignItems="center" columnGap={2}>
+      <Box key="band" flexDirection="row" alignItems="center" columnGap={2}>
         {beast}
         {/* Spacing steps, not cells: a cell is a whole line tall on the desktop.
             The bars of the readout reach the bottom of their line, so the
@@ -282,28 +302,32 @@ export const register: Register = on => {
           {now.active && (
             <Box flexDirection="row" columnGap={1} marginTop="xs">
               {transport}
-              <Button
-                key="track"
-                label="Track"
-                dimColor={!now.show.track}
-                onPress={() => flip($, 'track')}
-              />
-              <Button
-                key="time"
-                label="Time"
-                dimColor={!now.show.time}
-                onPress={() => flip($, 'time')}
-              />
-              <Button
-                key="volume"
-                label="Volume"
-                dimColor={!now.show.volume}
-                onPress={() => flip($, 'volume')}
-              />
+              <Box flexDirection="row" columnGap={1} {...quiet}>
+                <Button
+                  key="track"
+                  label="Track"
+                  dimColor={!now.show.track}
+                  onPress={() => flip($, 'track')}
+                />
+                <Button
+                  key="time"
+                  label="Time"
+                  dimColor={!now.show.time}
+                  onPress={() => flip($, 'time')}
+                />
+                <Button
+                  key="volume"
+                  label="Volume"
+                  dimColor={!now.show.volume}
+                  onPress={() => flip($, 'volume')}
+                />
+              </Box>
             </Box>
           )}
         </Box>
-        <Box alignSelf="flex-start">{minimize}</Box>
+        <Box alignSelf="flex-start" {...quiet}>
+          {minimize}
+        </Box>
       </Box>
     )
   })

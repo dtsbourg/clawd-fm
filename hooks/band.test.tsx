@@ -143,6 +143,77 @@ test('minimise and expand: one slim row with the track and the way back', async 
   }
 })
 
+test('desktop: symbol transport, play/pause the main action, settings wait for the pointer', async ($, on) => {
+  mock.clock(on)
+  player(on, () => playing)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  // The buttons a surface draws only while the pointer is over the band.
+  type Seen = {
+    type?: string
+    props?: Record<string, unknown>
+    hover?: Record<string, unknown>
+    children?: unknown[]
+  }
+  const keys = (node: unknown): string[] => {
+    if (typeof node !== 'object' || node === null) {
+      return []
+    }
+    const seen = node as Seen
+
+    return [
+      ...(seen.type === 'Button' ? [String(seen.props?.key)] : []),
+      ...(seen.children ?? []).flatMap(keys),
+    ]
+  }
+  const waiting = (node: unknown): string[] => {
+    if (typeof node !== 'object' || node === null) {
+      return []
+    }
+    const seen = node as Seen
+    if (seen.type === 'Box' && seen.props?.display === 'none') {
+      return seen.hover?.display === 'flex' ? keys(seen) : ['never shown']
+    }
+
+    return (seen.children ?? []).flatMap(waiting)
+  }
+
+  const desktop = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  const toggle = await desktop.find({ key: 'toggle' })
+  // the symbol is drawn, the word still names the control
+  expect(toggle?.text).toBe('\u23F8\uFE0E')
+  expect(toggle?.props).toMatchObject({ label: 'Pause', variant: 'primary' })
+  const next = await desktop.find({ key: 'next' })
+  expect(next?.text).toBe('\u23ED\uFE0E')
+  expect(next?.props).toMatchObject({ label: 'Next' })
+  expect(waiting(await desktop.find({ type: 'Box', key: 'band' }))).toEqual([
+    'track',
+    'time',
+    'volume',
+    'minimize',
+  ])
+  await desktop.unmount()
+
+  // a phone has no pointer, and a terminal rarely one: nothing waits there
+  for (const surface of ['mobile', 'terminal'] as const) {
+    const ui = await $.ui.mount({ ...BAND, surface })
+    expect(waiting(await ui.find({ type: 'Box' }))).toEqual([])
+    expect(await ui.find({ key: 'minimize' })).toBeDefined()
+    await ui.unmount()
+  }
+})
+
+test('desktop, minimised: the way back never waits for the pointer', async ($, on) => {
+  mock.clock(on)
+  player(on, () => minimised)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect((await ui.find({ key: 'expand' }))?.props).toMatchObject({ label: 'Expand' })
+  expect(JSON.stringify(await ui.find({ type: 'Box' }))).not.toContain('"display":"none"')
+  await ui.unmount()
+})
+
 test('nothing playing: the beast stays, with only the way to minimise it', async ($, on) => {
   mock.clock(on)
   player(on, () => idle)

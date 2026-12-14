@@ -92,6 +92,10 @@ every new session. If you use both the status line and the band in a terminal
 you will see the beast twice: `clawd-fm band off` hides the band, `band on`
 brings it back.
 
+In the desktop app play/pause and next are small symbol buttons, and the
+Track, Time, Volume and Minimize buttons only appear while the pointer is over
+the band.
+
 The band has a **Minimize** button at its right end. Minimised, it is one slim
 row: the small head, the track, and **Expand**. The choice is kept with the
 other settings, and `clawd-fm band min` / `band max` do the same from a
