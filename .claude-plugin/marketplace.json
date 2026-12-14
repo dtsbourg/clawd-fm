@@ -1,0 +1,5 @@
+{
+  "name": "clawd-fm",
+  "owner": { "name": "Dylan Bourgeois" },
+  "plugins": [{ "name": "clawd-fm", "source": "./" }]
+}

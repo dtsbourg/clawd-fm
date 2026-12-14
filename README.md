@@ -13,6 +13,15 @@ it, and lets you (or Claude) control the music.
 The ear cups take the colour of the source: green for Spotify, red for YouTube
 Music, orange for SoundCloud, ivory for anything else.
 
+In a terminal, as Claude Code's status line:
+
+![The beast with orange headphones in a terminal, next to a SoundCloud track, a clock and a volume readout](docs/status-line.gif)
+
+In the desktop app, as a band above the prompt (an illustration drawn from the
+plugin's real output, not a screen recording):
+
+![The band above the prompt: at rest, with its settings on hover, then minimised](docs/band.gif)
+
 It is a Claude Code plugin with four parts:
 
 - a **status line** command that draws the beast and the readout,
@@ -26,16 +35,30 @@ Python standard library only. It runs on the Python that ships with macOS
 
 ## Install
 
-1. Load the plugin. For a try-out:
+1. Install the plugin. At the prompt of a Claude Code session in a terminal:
 
-   ```bash
-   claude --plugin-dir /path/to/clawd-fm
+   ```
+   /plugin install clawd-fm --marketplace dtsbourg/clawd-fm
    ```
 
-   That gives you the MCP server, `/clawd-fm:fm` and the volume-ducking hooks.
+   Answer `y` to add the marketplace, then pick a scope (user is the usual
+   one). Or from a shell:
 
-2. Turn on the status line. A plugin cannot set this for you, so add the block
-   to `~/.claude/settings.json` yourself, with the real path:
+   ```bash
+   claude plugin install clawd-fm --marketplace dtsbourg/clawd-fm
+   ```
+
+   In the desktop app, where `/plugin` does not run: click **+** next to the
+   prompt box, then **Plugins**, **Add marketplace** with `dtsbourg/clawd-fm`,
+   then **Add plugin**.
+
+   That gives you the band above the prompt, the MCP server, `/clawd-fm:fm`
+   and the volume-ducking hooks, in the terminal and in the desktop app. If
+   the band is all you want, you are done; steps 2 to 4 are optional.
+
+2. Optional: the status line. A plugin cannot set this for you, so clone the
+   repository and add the block to `~/.claude/settings.json` yourself, with
+   the real path:
 
    ```json
    {
@@ -77,9 +100,10 @@ settings, plus buttons: Pause/Play, Next, and one each for Track, Time and
 Volume. The desktop app gets the beast as a small picture; a terminal gets the
 same block characters as the status line.
 
-The band comes with the plugin, so `claude --plugin-dir` shows it in a
-terminal. For sessions the desktop app starts, name the folder in the `env`
-block of `~/.claude/settings.json`:
+The band comes with the plugin, so installing it as above is enough. To run it
+from a clone while changing it, `claude --plugin-dir /path/to/clawd-fm` loads
+it in a terminal; for sessions the desktop app starts, name the folder in the
+`env` block of `~/.claude/settings.json`:
 
 ```json
 {
@@ -203,3 +227,7 @@ to draw, not the pixels a surface ends up painting.
 
 The tests use a pretend player and a throwaway settings folder. They never
 start Spotify, open a browser or change the volume.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
