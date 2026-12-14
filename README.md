@@ -1,0 +1,153 @@
+# Clawd FM
+
+Headphones for the Claude Code beast. Clawd FM draws the little clay creature in
+Claude Code's status line wearing pixel headphones, shows what is playing next to
+it, and lets you (or Claude) control the music.
+
+```
+▄▀▀▀▀▀▀▄  ♪ Slow Build · Harbor Lights
+▀█▟██▙█▀  ▂▅▇▃▅  1:42 ━━━━━━━━━━────────────── 4:12  vol ████████░░ 80%  Spotify
+ ▜▜▀▀▛▛   Opus · api · main · 38% context
+```
+
+The ear cups take the colour of the source: green for Spotify, red for YouTube
+Music, orange for SoundCloud, ivory for anything else.
+
+It is a Claude Code plugin with three parts:
+
+- a **status line** command that draws the beast and the readout,
+- an **MCP server** so Claude can see and change what is playing,
+- a **slash command**, `/clawd-fm:fm`, for doing the same by hand.
+
+Python standard library only. It runs on the Python that ships with macOS
+(3.9), with nothing to install. macOS only.
+
+## Install
+
+1. Load the plugin. For a try-out:
+
+   ```bash
+   claude --plugin-dir /path/to/clawd-fm
+   ```
+
+   That gives you the MCP server, `/clawd-fm:fm` and the volume-ducking hooks.
+
+2. Turn on the status line. A plugin cannot set this for you, so add the block
+   to `~/.claude/settings.json` yourself, with the real path:
+
+   ```json
+   {
+     "statusLine": {
+       "type": "command",
+       "command": "/path/to/clawd-fm/bin/clawd-fm statusline",
+       "refreshInterval": 1
+     }
+   }
+   ```
+
+   `refreshInterval: 1` redraws once a second, which is what moves the clock, the
+   bars and the feet. Already have a status line? Keep it as the info row:
+
+   ```bash
+   clawd-fm wrap 'your existing status line command'
+   ```
+
+3. The first time Clawd FM talks to Spotify, macOS asks whether your terminal
+   may control it. Say yes, or change it later under System Settings → Privacy &
+   Security → Automation.
+
+4. Optional, for YouTube Music, SoundCloud and anything else that plays in a
+   browser or another app:
+
+   ```bash
+   brew install media-control
+   ```
+
+   Without it, Clawd FM only sees the Spotify desktop app.
+
+To see every layout without touching any player:
+
+```bash
+bin/clawd-fm demo
+```
+
+`bin/clawd-fm demo --live 20` animates it for 20 seconds.
+
+## Commands
+
+Inside Claude Code these are `/clawd-fm:fm <command>`; in a shell,
+`bin/clawd-fm <command>`.
+
+| Command | What it does |
+| --- | --- |
+| *(nothing)* | What is playing |
+| `play` | Resume |
+| `play <link>` | Play a Spotify link or URI; open a YouTube Music or SoundCloud link in the browser |
+| `pause`, `resume`, `toggle`, `next`, `prev` | The usual |
+| `seek 1:30`, `seek +15`, `seek -15` | Jump within the track |
+| `vol 60`, `vol +10`, `vol -10` | Volume |
+| `show track\|time\|volume\|all`, `hide …` | Show or hide parts of the readout. Hiding everything leaves the bars |
+| `rows 3\|2\|1` | Whole beast, head and arms, or a small head on one row |
+| `shared on\|off` | One row: your existing status content first, then the head and the track |
+| `source auto\|spotify\|system` | Which player commands address |
+| `duck on\|off` | Lower the volume while Claude waits for you (on by default) |
+| `wrap <command>\|off` | Use another status line command's first line as the info row |
+| `demo` | Draw every layout from pretend data |
+
+## What Claude can do
+
+The MCP server offers ten tools: `now_playing`, `play`, `pause`, `resume`,
+`next`, `previous`, `seek`, `set_volume`, `set_source` and `set_display`. Ask
+for things like "skip this one", "turn it down a bit" or "hide the clock".
+
+## Ducking
+
+When Claude stops to ask for permission or sits idle waiting for you, the
+volume drops to 30% of where it was and the beast lifts one ear cup. It comes
+back the moment you answer or Claude carries on. If you change the volume
+yourself while it is ducked, your level is kept. `duck off` turns this off.
+
+## Where things are kept
+
+Settings and a small cache live in `~/.config/clawd-fm` (`config.json`,
+`runtime.json`). Set `CLAWD_FM_HOME` to move them. The status line, the slash
+command, the hooks and the MCP server are four separate processes; this one
+folder is how they agree.
+
+Other switches: `NO_COLOR=1` for no colour; `"color": "truecolor" | "256" |
+"none"` in `config.json` to force a mode; `"eye"` to change the eye character
+of the one-row head.
+
+## Limits
+
+- **Spotify** is controlled through the desktop app with AppleScript, so it
+  needs the app, not a Premium API key. `play` with no link resumes;
+  `play <link>` is the only command that will start Spotify if it is closed.
+- **Playing by name** ("play deep focus") needs a Spotify app of your own:
+  set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`. Without them, give it a
+  link. There is no search for YouTube Music or SoundCloud at all.
+- **YouTube Music and SoundCloud** have no usable public playback API. They are
+  reached through `media-control`, which reports whatever the Mac is playing.
+  Clawd FM looks at the open tabs of Chrome, Brave, Edge, Arc or Safari to tell
+  which site it is; if it cannot tell, the cups are ivory and the label is the
+  app's name. Volume for these is the Mac's output volume. Seek, next and
+  previous only work if your version of `media-control` offers them.
+- **No queue or playlist tools.**
+- **The status line redraws once a second at most**, so the bars step rather
+  than flow, and it cannot take keyboard input. That is Claude Code's limit.
+- **The one-row head has no headband**: one row is two pixels tall, too few for
+  a band above the eyes. Its cups are the characters `◖ ◗`, which some fonts
+  draw with a small gap.
+- **The beast is drawn with quarter-block characters.** Terminals that draw
+  those themselves (iTerm2, Ghostty, kitty, WezTerm, VS Code) show it cleanly;
+  in others the font decides, and a line height above 1.0 puts thin stripes
+  between rows.
+
+## Tests
+
+```bash
+/usr/bin/python3 -m unittest discover -s tests
+```
+
+The tests use a pretend player and a throwaway settings folder. They never
+start Spotify, open a browser or change the volume.

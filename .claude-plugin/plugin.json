@@ -1,0 +1,7 @@
+{
+  "name": "clawd-fm",
+  "version": "0.1.0",
+  "description": "Headphones for the Claude Code beast: now playing in the status line, with an MCP server and /clawd-fm:fm to control the music.",
+  "author": { "name": "Dylan Bourgeois" },
+  "keywords": ["statusline", "music", "spotify", "mcp"]
+}

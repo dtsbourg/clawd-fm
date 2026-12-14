@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "clawd-fm": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/clawd-fm",
+      "args": ["mcp"]
+    }
+  }
+}
