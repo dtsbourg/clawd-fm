@@ -165,4 +165,19 @@ class SpotifyApp:
         self._tell("set player position to %s" % ("%.1f" % max(0.0, seconds)))
 
     def set_volume(self, level: int) -> None:
-        self._tell("set sound volume to %d" % max(0, min(100, int(level))))
+        level = max(0, min(100, int(level)))
+        # Spotify stores one less than it is told for most values (ask for 15, get 14),
+        # so read it back and nudge once. Seen with the real app, not documented.
+        out = self._run(
+            'if application "Spotify" is running then\n'
+            '  tell application "Spotify"\n'
+            "    set sound volume to %d\n"
+            "    if sound volume < %d then set sound volume to %d\n"
+            "  end tell\n"
+            '  return "ok"\n'
+            "else\n"
+            '  return "closed"\n'
+            "end if" % (level, level, min(100, level + 1))
+        )
+        if out == "closed":
+            raise PlayerError("Spotify is not running.")

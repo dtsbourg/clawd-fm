@@ -52,9 +52,10 @@ Python standard library only. It runs on the Python that ships with macOS
    clawd-fm wrap 'your existing status line command'
    ```
 
-3. The first time Clawd FM talks to Spotify, macOS asks whether your terminal
-   may control it. Say yes, or change it later under System Settings → Privacy &
-   Security → Automation.
+3. The first time Clawd FM talks to Spotify, and the first time it looks at
+   your browser's tabs, macOS asks whether your terminal may control that app.
+   Say yes, or change it later under System Settings → Privacy & Security →
+   Automation.
 
 4. Optional, for YouTube Music, SoundCloud and anything else that plays in a
    browser or another app:
@@ -130,8 +131,9 @@ of the one-row head.
   reached through `media-control`, which reports whatever the Mac is playing.
   Clawd FM looks at the open tabs of Chrome, Brave, Edge, Arc or Safari to tell
   which site it is; if it cannot tell, the cups are ivory and the label is the
-  app's name. Volume for these is the Mac's output volume. Seek, next and
-  previous only work if your version of `media-control` offers them.
+  app's name. Volume for these is the Mac's output volume. Commands go to
+  whichever app macOS counts as "now playing", and whether next, previous and
+  seek do anything is up to that site. Checked with `media-control` 0.9.1.
 - **No queue or playlist tools.**
 - **The status line redraws once a second at most**, so the bars step rather
   than flow, and it cannot take keyboard input. That is Claude Code's limit.

@@ -1,10 +1,10 @@
 """Whatever macOS says is playing, through the optional `media-control` CLI.
 
-This is how YouTube Music and SoundCloud (browser tabs) are reached. The tool's
-README documents only `get`, `stream`, `toggle-play-pause` and `pause`, and of
-the JSON only title, artist, album and bundleIdentifier. Everything else here
-(duration, elapsedTime, playing, next-track, seek...) is read defensively and a
-command is only sent if the installed tool's own help text lists it.
+This is how YouTube Music and SoundCloud (browser tabs) are reached. Field and
+command names were checked against media-control 0.9.1 (`get --now` gives title,
+artist, album, bundleIdentifier, playing, duration, elapsedTime, elapsedTimeNow
+and an ISO timestamp). They are still read defensively, and a command is only
+sent if the installed tool's own help text lists it.
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from .. import state
 from . import browser
 from .base import PlayerError, clean, set_system_volume, system_volume
 
+ATTRIBUTE_RETRY_SECONDS = 60.0
 APP_NAMES = {"com.apple.Music": "Music", "com.apple.podcasts": "Podcasts", "com.apple.TV": "TV"}
 
 
@@ -97,12 +98,23 @@ def cached_attribute(bundle_id: str, title: str) -> "str | None":
     """browser.attribute, asked once per track: each ask is an AppleScript call."""
     key = bundle_id + "\x1f" + title
     attr = state.load_runtime().get("attr") or {}
-    if attr.get("key") == key:
+    if attr.get("key") == key and time.time() < (attr.get("retry_at") or float("inf")):
         return attr.get("source")
-    found = browser.attribute(bundle_id, title)
-    rt = state.load_runtime()
-    rt["attr"] = {"key": key, "source": found}
-    state.save_runtime(rt)
+
+    def remember(source, retry_at=None):
+        rt = state.load_runtime()
+        rt["attr"] = {"key": key, "source": source, "retry_at": retry_at}
+        state.save_runtime(rt)
+
+    # Written first: if macOS is still showing its permission prompt the ask hangs,
+    # and the status line must not queue up a new ask every few seconds.
+    remember(None, time.time() + ATTRIBUTE_RETRY_SECONDS)
+    try:
+        tabs = browser.list_tabs(bundle_id)
+    except PlayerError:
+        return None  # not allowed, or no answer: ask again in a minute
+    found = browser.attribute(bundle_id, title, tabs=tabs)
+    remember(found)
     return found
 
 
@@ -151,7 +163,7 @@ class SystemPlayer:
         self._need()
         if attribute == "default":
             attribute = self.attribute
-        args = ["get", "--now"] if self.supports("--now") else ["get"]
+        args = ["get"] + [flag for flag in ("--now", "--no-artwork") if self.supports(flag)]
         try:
             proc = subprocess.run([self.bin] + args, capture_output=True, text=True, timeout=3.0)
             data = json.loads(proc.stdout) if proc.stdout.strip() else None

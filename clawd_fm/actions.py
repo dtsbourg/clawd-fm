@@ -11,6 +11,7 @@ from . import state
 from .players import PlayerError, pick, source_info
 
 CACHE_SECONDS = 3.0
+ERROR_CACHE_SECONDS = 15.0
 
 
 def fmt_time(seconds) -> str:
@@ -45,6 +46,8 @@ def current(cfg: dict, max_age: float = CACHE_SECONDS, clock=time.time) -> dict:
     rt = state.load_runtime()
     cached, at = rt.get("now"), rt.get("fetched_at") or 0
     t = clock()
+    if isinstance(cached, dict) and cached.get("state") == "error" and max_age > 0:
+        max_age = max(max_age, ERROR_CACHE_SECONDS)  # a hung permission prompt: do not re-ask every tick
     if not (isinstance(cached, dict) and 0 <= t - at <= max_age):
         try:
             cached = pick(cfg).now()

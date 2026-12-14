@@ -69,7 +69,17 @@ class WebSources(unittest.TestCase):
 
 
 class MediaControlParsing(unittest.TestCase):
-    """The JSON shape beyond title/artist/album/bundleIdentifier is an assumption: see system.py."""
+    """Shapes as media-control 0.9.1 prints them (`get --now`)."""
+
+    def test_real_shape(self):
+        data = {"playbackRate": 1, "album": "", "elapsedTimeNow": 2488.9, "elapsedTime": 2118.8,
+                "timestamp": "2026-12-14T20:02:08Z", "bundleIdentifier": "com.google.Chrome",
+                "processIdentifier": 99862, "title": "A Long Live Set", "duration": 25606.199,
+                "artist": "SOMEONE", "playing": True}
+        now = system.parse_now(data, volume=40, attribute=lambda b, t: "soundcloud")
+        self.assertEqual((now["state"], now["source"], now["title"], now["artist"]),
+                         ("playing", "soundcloud", "A Long Live Set", "SOMEONE"))
+        self.assertEqual((now["position"], now["duration"]), (2488.9, 25606.199))
 
     def test_browser_track(self):
         data = {"title": "Rebase (Dub Mix)", "artist": "Tidewater", "album": "", "bundleIdentifier": "com.google.Chrome",
